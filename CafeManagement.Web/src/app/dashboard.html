@@ -1,0 +1,29 @@
+<section class="shell page">
+      <app-admin-nav /><h1>Dashboard</h1>
+      <form class="toolbar" (ngSubmit)="load()">
+        <label>From (UTC) <input type="date" name="from" [(ngModel)]="from"></label>
+        <label>To (UTC) <input type="date" name="to" [(ngModel)]="to"></label>
+        <button class="button" [disabled]="busy()">Apply dates</button>
+      </form>
+      @if (problem()) { <p class="notice error" role="alert">{{ problem() }}</p> }
+      @if (report(); as value) {
+        <div class="product-grid summary">
+          <article class="panel"><h2>Orders</h2><strong>{{ value.totalOrders }}</strong></article>
+          <article class="panel"><h2>Cash revenue</h2><strong>{{ value.cashRevenue }} EGP</strong><p>{{ value.cashReceiptCount }} receipts</p></article>
+          <article class="panel"><h2>Sandbox tests</h2><strong>{{ value.sandboxValue }} EGP</strong><p>{{ value.sandboxReceiptCount }} test receipts</p></article>
+        </div>
+        <div class="product-grid">
+          @for (group of [{ title: 'Status', rows: value.statuses }, { title: 'Fulfillment', rows: value.fulfillment }, { title: 'Origin', rows: value.origins }]; track group.title) {
+            <article class="panel"><h2>{{ group.title }}</h2>
+              @for (row of group.rows; track row.label) { <p class="line"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></p> }
+            </article>
+          }
+        </div>
+        <article class="panel">
+          <h2>Daily cash receipts (UTC)</h2>
+          @for (day of value.dailyCash; track day.date) {
+            <p class="line"><span>{{ day.date }} · {{ day.count }} receipts</span><strong>{{ day.total }} EGP</strong></p>
+          } @empty { <p>No cash receipts in this period.</p> }
+        </article>
+      } @else if (busy()) { <p role="status">Loading report…</p> }
+    </section>

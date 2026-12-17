@@ -1,0 +1,29 @@
+<section class="shell page">
+      <div class="page-heading"><h1>{{ staff ? 'Order queue' : 'My orders' }}</h1>
+        @if (staff) { <a class="button" routerLink="/pos/orders/new">New counter order</a> }
+      </div>
+      @if (staff) {
+        <form class="toolbar" (ngSubmit)="load(1)">
+          <label>Status <select name="status" [(ngModel)]="status"><option value="">All statuses</option>
+            @for (option of statuses; track option) { <option>{{ option }}</option> }
+          </select></label><button class="button secondary" [disabled]="busy()">Apply filter</button>
+        </form>
+      }
+      @if (problem()) { <p class="notice error" role="alert">{{ problem() }}</p> }
+      @if (busy()) { <p role="status">Loading orders…</p> }
+      <div class="record-list">
+        @for (order of orders(); track order.reference) {
+          <a class="panel record" [routerLink]="[staff ? '/pos/orders' : '/customer/orders', orderId(order)]">
+            <div><strong>{{ order.tableLabel || order.orderType }}</strong><span>{{ order.createdAtUtc | date:'medium' }}</span></div>
+            <div><strong>{{ order.status }}</strong><span>{{ order.total }} EGP</span></div>
+          </a>
+        } @empty { @if (!problem() && !busy()) { <p>No orders found.</p> } }
+      </div>
+      @if (queue(); as result) {
+        <div class="toolbar pagination">
+          <button class="button secondary" [disabled]="busy() || result.page <= 1" (click)="load(result.page - 1)">Previous</button>
+          <span>Page {{ result.page }}</span>
+          <button class="button secondary" [disabled]="busy() || result.page * result.pageSize >= result.totalCount" (click)="load(result.page + 1)">Next</button>
+        </div>
+      }
+    </section>

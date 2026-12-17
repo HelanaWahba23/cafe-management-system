@@ -16,7 +16,10 @@ INSERT @Menu VALUES
 (N'Grills',N'Chicken Shawarma Plate',195),(N'Grills',N'Kofta Plate',210),
 (N'Salads & Sides',N'Caesar Salad',125),(N'Salads & Sides',N'Crispy Onion Rings',65),
 (N'Drinks',N'Espresso',40),(N'Drinks',N'Cappuccino',65),(N'Drinks',N'Hot Chocolate',70),(N'Drinks',N'Chocolate Milkshake',85),
-(N'Desserts',N'Tiramisu',95),(N'Desserts',N'Apple Pie',85);
+(N'Desserts',N'Tiramisu',95),(N'Desserts',N'Apple Pie',85),
+(N'Drinks',N'Spanish Latte',90),(N'Drinks',N'Iced Matcha Latte',105),
+(N'Desserts',N'Lotus Cheesecake',110),(N'Desserts',N'Chocolate Croissant',70),
+(N'Salads & Sides',N'Mozzarella Sticks',85),(N'Burgers',N'Mushroom Swiss Burger',210);
 INSERT MenuCategories(Name,IsVisible) SELECT DISTINCT m.Category,1 FROM @Menu m WHERE NOT EXISTS(SELECT 1 FROM MenuCategories c WHERE c.Name=m.Category);
 UPDATE c SET IsVisible=CASE WHEN EXISTS(SELECT 1 FROM @Menu m WHERE m.Category=c.Name) THEN 1 ELSE 0 END FROM MenuCategories c;
 INSERT Products(CategoryId,Name,Price,IsAvailable) SELECT c.Id,m.Product,m.Price,1 FROM @Menu m CROSS APPLY(SELECT TOP(1) Id FROM MenuCategories WHERE Name=m.Category ORDER BY Id)c WHERE NOT EXISTS(SELECT 1 FROM Products p WHERE p.CategoryId=c.Id AND p.Name=m.Product);

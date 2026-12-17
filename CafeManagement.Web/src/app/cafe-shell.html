@@ -1,0 +1,23 @@
+<header class="site-header">
+      <div class="shell navbar">
+        <a class="brand" routerLink="/"><span>c.</span> Café</a>
+        <nav aria-label="Main navigation">
+          <a routerLink="/">Home</a><a routerLink="/menu">Menu</a>
+          @if (account(); as user) {
+            @if (user.roles.includes('Admin')) { <a routerLink="/admin/dashboard">Admin</a> }
+            @if (user.roles.includes('Cashier')) { <a routerLink="/pos/orders">POS</a> }
+            @if (!user.roles.includes('Admin') && !user.roles.includes('Cashier')) {
+              <a routerLink="/customer/profile">Profile</a><a routerLink="/customer/orders">My orders</a>
+              <a routerLink="/customer/signout">Sign out</a>
+            } @else { <a routerLink="/account/logout">Sign out</a> }
+          } @else { <a routerLink="/customer/login">Sign in</a> }
+        </nav>
+        <a class="button order-link" routerLink="/menu">Order now <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="content"><router-outlet /></main>
+    <footer class="shell site-footer">
+      <a class="brand" routerLink="/">Café</a>
+      <span>Dine in · Pickup · Delivery</span>
+      <a routerLink="/account/login">Staff access ↗</a>
+    </footer>

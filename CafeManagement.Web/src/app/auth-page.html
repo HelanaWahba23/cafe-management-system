@@ -1,0 +1,29 @@
+<section class="shell page narrow">
+      <h1>{{ title }}</h1>
+      @if (problem()) { <p class="notice error" role="alert">{{ problem() }}</p> }
+      <form class="panel" (ngSubmit)="submit()" #accountForm="ngForm">
+        <fieldset [disabled]="busy()">
+          @if (register) {
+            <label>Full name <input name="name" [(ngModel)]="displayName" required maxlength="120" autocomplete="name"></label>
+            <label>Phone <input name="phone" [(ngModel)]="phone" required maxlength="40" type="tel" autocomplete="tel"></label>
+          }
+          @if (!logout) {
+            <label>Email <input name="email" [(ngModel)]="email" required email maxlength="256" type="email" autocomplete="username"></label>
+            <label>Password <input name="password" [(ngModel)]="password" required maxlength="128" type="password"
+              [attr.autocomplete]="register ? 'new-password' : 'current-password'"></label>
+          }
+          @if (register) {
+            <label>Confirm password <input name="confirmPassword" [(ngModel)]="confirmPassword" required
+              maxlength="128" type="password" autocomplete="new-password"></label>
+            <p>Use at least 8 characters with uppercase, lowercase, a number and a symbol.</p>
+          }
+          @if (logout) { <p>Sign out of this browser?</p> }
+          <div class="toolbar">
+            <button class="button" [disabled]="accountForm.invalid || busy()">{{ busy() ? 'Please wait…' : title }}</button>
+            @if (logout) { <a routerLink="/">Cancel</a> }
+          </div>
+        </fieldset>
+      </form>
+      @if (register) { <p><a routerLink="/customer/login">Already have an account? Sign in</a></p> }
+      @else if (!staff && !logout) { <p><a routerLink="/customer/register">Create an account</a></p> }
+    </section>

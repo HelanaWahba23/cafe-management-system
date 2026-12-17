@@ -16,7 +16,7 @@ From the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
 ```
 
-The command targets a new `CafeManagementDemo` database, restores .NET tools/packages, builds, trusts the HTTPS developer certificate (Windows may ask you to approve this), applies migrations, installs 27 menu items and creates an Admin. It prints a random password and saves it in private local configuration. No fixed password is shipped. To skip certificate trust during automated validation, add `-SkipCertificateTrust` and configure your browser certificate separately.
+The command targets a new `CafeManagementDemo` database, restores .NET tools/packages, builds, trusts the HTTPS developer certificate (Windows may ask you to approve this), applies migrations, installs 33 menu items and creates an Admin. It prints a random password and saves it in private local configuration. No fixed password is shipped. To skip certificate trust during automated validation, add `-SkipCertificateTrust` and configure your browser certificate separately.
 
 If LocalDB is absent, install it or select an existing SQL Server instance:
 

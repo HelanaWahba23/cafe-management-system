@@ -41,7 +41,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "src/main.ts",
+            "browser": "src/main.js",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -55,6 +55,10 @@
             "outputPath": {
               "browser": "",
               "base": "../CafeManagement.Api/wwwroot/app"
+            },
+            "aot": false,
+            "loader": {
+              ".html": "text"
             }
           },
           "configurations": {
@@ -62,8 +66,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.75MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",

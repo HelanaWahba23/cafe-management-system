@@ -17,7 +17,9 @@ Payments are currently cash only. Order progress is updated by staff. Online pay
 
 ## Tech stack
 
-- Angular and ASP.NET Core 8
+- Angular with HTML templates and CSS
+- JavaScript for browser logic
+- ASP.NET Core 8 Web API
 - Entity Framework Core with SQL Server
 - ASP.NET Core Identity for accounts and roles
 - QRCoder for table QR codes
@@ -42,7 +44,7 @@ cd cafe-management-system
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
 ```
 
-The script restores and builds the project, creates a new database, applies migrations, and adds 27 demo dishes across six categories. It also creates an admin account with a randomly generated password and sets up the HTTPS development certificate.
+The script restores and builds the project, creates a new database, applies migrations, and adds 33 demo dishes across six categories. It also creates an admin account with a randomly generated password and sets up the HTTPS development certificate.
 
 Save the admin credentials printed at the end of setup. You do not need an existing database or the original developer's credentials.
 

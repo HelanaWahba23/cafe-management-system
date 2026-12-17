@@ -1,6 +1,6 @@
 # Café Angular frontend
 
-The Angular app contains the menu, ordering, tracking, customer account, cashier and admin screens. It uses standalone components, Angular Router, template-driven forms and HttpClient. ASP.NET Core provides the JSON API, secure Identity cookies and SQL Server access.
+The Angular app contains the menu, ordering, tracking, customer account, cashier and admin screens. It uses JavaScript components, HTML templates, CSS, Angular Router, template-driven forms and HttpClient. ASP.NET Core provides the JSON API, secure Identity cookies and SQL Server access.
 
 From the repository root, using Node.js 24 and npm:
 
@@ -22,3 +22,5 @@ npm --prefix CafeManagement.Web start
 Open `https://localhost:4200/`. The proxy sends API and image requests to ASP.NET. Windows must trust its development certificate. Supply a trusted Angular certificate with `npm --prefix CafeManagement.Web start -- --ssl-cert <path> --ssl-key <path>` if needed. Table QR links use ASP.NET’s configured `PublicWebBaseUrl`.
 
 Look in `src/app` for the routes, page components, templates and shared HTTP service. Global styles are in `src/styles.css`.
+
+The Angular CLI uses TypeScript tooling internally to build JavaScript source. The application code in src is JavaScript.

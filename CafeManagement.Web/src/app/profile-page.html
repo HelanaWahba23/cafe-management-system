@@ -1,0 +1,15 @@
+<section class="shell page narrow">
+      <h1>My profile</h1>
+      @if (problem()) { <p class="notice error" role="alert">{{ problem() }}</p> }
+      @if (saved()) { <p class="notice" role="status">Profile saved.</p> }
+      @if (profile(); as value) {
+        <form class="panel" (ngSubmit)="save(value)">
+          <fieldset [disabled]="busy()">
+            <label>Full name <input name="name" [(ngModel)]="value.displayName" required maxlength="120" autocomplete="name"></label>
+            <label>Phone <input name="phone" [(ngModel)]="value.phone" required maxlength="40" autocomplete="tel"></label>
+            <label>Saved delivery address <textarea name="address" [(ngModel)]="value.address" maxlength="500" autocomplete="street-address"></textarea></label>
+            <button class="button">Save profile</button>
+          </fieldset>
+        </form>
+      } @else if (!problem()) { <p role="status">Loading profile…</p> }
+    </section>

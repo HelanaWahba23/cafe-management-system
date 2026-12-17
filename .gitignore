@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 # Private local development configuration and diagnostics
 appsettings.Local.json
 .diagnostics/
+
+# Generated Angular web assets
+/CafeManagement.Api/wwwroot/app/

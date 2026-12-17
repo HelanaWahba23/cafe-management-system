@@ -1,0 +1,74 @@
+<section class="shell page">
+  <p class="kicker">{{ staff ? 'Cashier' : 'Order from Café' }}</p>
+  <h1>{{ staff ? 'New counter order' : table() ? 'Menu · ' + table()?.label : 'Our menu' }}</h1>
+  @if (staff) { <a routerLink="/pos/orders">Back to orders</a> }
+  @else if (table()) { <a routerLink="/menu/pickup">Switch to pickup</a> }
+  @if (problem()) { <p role="alert" class="notice error">{{ problem() }}</p> }
+  @if (unresolved()) {
+    <p class="notice" role="status">A previous order attempt may still be pending. This page will reuse that attempt when you submit.</p>
+  }
+  @if (categories(); as catalog) {
+    <div class="order-layout">
+      <div>
+        @for (category of catalog; track category.id) {
+          <section class="menu-section">
+            <h2>{{ category.name }}</h2>
+            <div class="product-grid">
+              @for (product of category.products; track product.id) {
+                <article class="panel product">
+                  <h3>{{ product.name }}</h3><p>{{ product.price }} EGP</p>
+                  <div class="stepper">
+                    <button type="button" [attr.aria-label]="'Remove ' + product.name" [disabled]="busy() || !quantities()[product.id]" (click)="change(product, -1)">−</button>
+                    <span>{{ quantities()[product.id] || 0 }}</span>
+                    <button type="button" [attr.aria-label]="'Add ' + product.name" [disabled]="busy()" (click)="change(product, 1)">+</button>
+                  </div>
+                </article>
+              }
+            </div>
+          </section>
+        } @empty { <p>No items are available right now.</p> }
+      </div>
+      <aside class="panel checkout">
+        <h2>Your order</h2>
+        @for (item of selected; track item.id) {
+          <p class="line"><span>{{ item.quantity }} × {{ item.name }}</span><span>{{ item.price }} EGP each</span></p>
+        } @empty { <p>Add an item from the menu.</p> }
+        <form (ngSubmit)="submit()">
+          <fieldset [disabled]="busy()">
+            @if (!code) {
+              <label>Order type
+                <select name="orderType" [(ngModel)]="orderType" (ngModelChange)="invalidate()">
+                  <option value="Pickup">{{ staff ? 'Takeaway' : 'Pickup' }}</option>
+                  @if (staff) { <option value="DineIn">Dine in</option> }
+                  @else { <option value="Delivery">Delivery</option> }
+                </select>
+              </label>
+            }
+            @if (staff && orderType === 'DineIn') {
+              <label>Table
+                <select name="table" [(ngModel)]="tableCode" required (ngModelChange)="invalidate()">
+                  <option value="">Choose a table</option>
+                  @for (table of tables(); track table.publicCode) { <option [value]="table.publicCode">{{ table.label }}</option> }
+                </select>
+              </label>
+            }
+            <label>Name <input name="name" autocomplete="name" [(ngModel)]="name" [required]="!staff" maxlength="120" (ngModelChange)="invalidate()"></label>
+            <label>Phone <input name="phone" type="tel" autocomplete="tel" [(ngModel)]="phone" [required]="!staff" maxlength="40" (ngModelChange)="invalidate()"></label>
+            @if (orderType === 'Delivery') {
+              <label>Delivery address <textarea name="address" autocomplete="street-address" [(ngModel)]="address" required minlength="8" maxlength="500" (ngModelChange)="addressConfirmed = false; invalidate()"></textarea></label>
+              <label class="check"><input type="checkbox" name="confirmed" [(ngModel)]="addressConfirmed" required (ngModelChange)="invalidate()"> I confirm this delivery address</label>
+            }
+            @if (review(); as quote) {
+              <h3>Review your order</h3>
+              @for (item of quote.items; track item.productId) {
+                <p class="line"><span>{{ item.quantity }} × {{ item.productName }}</span><span>{{ item.lineTotal }} EGP</span></p>
+              }
+            }
+            <p class="line total"><span>{{ review() ? 'Total' : 'Estimated total' }}</span><span>{{ review()?.total ?? estimate }} EGP</span></p>
+            <button class="button" type="submit" [disabled]="!selected.length">{{ busy() ? 'Please wait…' : review() ? 'Place order' : 'Review order' }}</button>
+          </fieldset>
+        </form>
+      </aside>
+    </div>
+  } @else if (!problem()) { <p role="status">Loading menu…</p> }
+</section>

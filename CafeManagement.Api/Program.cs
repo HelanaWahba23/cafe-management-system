@@ -1,9 +1,7 @@
 using CafeManagement.Api.Infrastructure.Persistence;
 using CafeManagement.Api.Infrastructure.Identity;
 using CafeManagement.Api.Application;
-using CafeManagement.Api.Components;
 using CafeManagement.Api.Contracts;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +28,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<CafeDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
     options.InvalidModelStateResponseFactory = ApiErrors.InvalidModelState);
 
@@ -64,10 +62,6 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddRazorPages();
-builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 builder.Services.AddScoped<StaffAccess>();
 builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<TableService>();
@@ -78,7 +72,6 @@ builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<PosOrderService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<AdminReportService>();
-builder.Services.AddScoped<CartState>();
 builder.Services.AddOptions<PublicMenuOptions>()
     .Bind(builder.Configuration)
     .ValidateDataAnnotations()
@@ -240,7 +233,25 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapControllers();
-app.MapRazorPages();
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+app.MapFallback(async context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    var index = app.Environment.WebRootFileProvider.GetFileInfo("app/index.html");
+    if (!index.Exists)
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        await context.Response.WriteAsync("Build the frontend with npm run build in CafeManagement.Web.");
+        return;
+    }
+
+    context.Response.Headers.CacheControl = "no-cache";
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(index, context.RequestAborted);
+});
 
 app.Run();

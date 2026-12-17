@@ -1,6 +1,6 @@
 # Café Management System
 
-A web app for managing a café or small restaurant, built with ASP.NET Core 8, Blazor, and SQL Server.
+A web app for managing a café or small restaurant, with an [Angular frontend](CafeManagement.Web/README.md), ASP.NET Core 8 API, and SQL Server database.
 
 Customers can browse the menu, place delivery or pickup orders, and order from their table using a QR code. Staff can manage orders and cash receipts, while admins handle the menu, tables, and reports.
 
@@ -17,7 +17,7 @@ Payments are currently cash only. Order progress is updated by staff. Online pay
 
 ## Tech stack
 
-- ASP.NET Core 8 and Blazor
+- Angular and ASP.NET Core 8
 - Entity Framework Core with SQL Server
 - ASP.NET Core Identity for accounts and roles
 - QRCoder for table QR codes
@@ -49,6 +49,8 @@ Save the admin credentials printed at the end of setup. You do not need an exist
 Start the app:
 
 ```powershell
+npm --prefix CafeManagement.Web ci
+npm --prefix CafeManagement.Web run build
 dotnet run --project CafeManagement.Api --launch-profile https
 ```
 
@@ -116,3 +118,8 @@ GitHub Actions runs the build, checks migration consistency, and publishes the a
 - [Implementation notes](IMPLEMENTATION-HANDOFF.md)
 
 The validation documents record checks from their original environment. A new installation still needs its own database setup. Earlier Paymob work is kept in `archive/` for reference and is excluded from compilation.
+
+The Angular release passed browser checks for customer sign-in, pickup, delivery, table ordering, private tracking, catalog and table management, cashier fulfillment, cash recording, and reports using a separate SQL Server test database.
+
+- [ ] Scan and rescan a table QR code on a physical phone using a reachable, trusted HTTPS origin.
+- [ ] Verify Paymob Sandbox using test credentials and a public HTTPS callback origin.

@@ -1,0 +1,52 @@
+<section class="shell page narrow">
+  @if (!tracking) { <a [routerLink]="staff ? '/pos/orders' : '/customer/orders'">Back to orders</a> }
+  <div class="page-heading"><h1>{{ tracking ? 'Track your order' : 'Order details' }}</h1>
+    <button type="button" class="button secondary" (click)="load()" [disabled]="busy()">Refresh</button>
+  </div>
+  @if (problem()) { <p class="notice error" role="alert">{{ problem() }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+  @if (order(); as value) {
+    <article class="panel bill">
+      <div class="page-heading"><h2>{{ value.tableLabel || value.orderType }}</h2><span class="pill">{{ value.status }}</span></div>
+      <p>Reference <strong>{{ value.reference }}</strong></p>
+      <p>Placed {{ value.createdAtUtc | date:'medium' }}</p>
+      @if (value.deliveryAddress) { <p>Delivery to {{ value.deliveryAddress }}</p> }
+      @if (value.rejectionReason) { <p>{{ value.rejectionReason }}</p> }
+      @if (contacts?.customerName) { <p>{{ contacts?.customerName }} · {{ contacts?.customerPhone }}</p> }
+      @for (item of value.items; track $index) {
+        <p class="line"><span>{{ item.quantity }} × {{ item.productName }} · {{ item.unitPrice }} EGP each</span><span>{{ item.lineTotal }} EGP</span></p>
+      }
+      <p class="line total"><span>Total</span><span>{{ value.total }} EGP</span></p>
+      @if (payment(); as receipt) {
+        <p>Payment <strong>{{ receipt.state === 'PaidCash' ? 'Paid · Cash' : receipt.state === 'PaidSandbox' ? 'Paid · Sandbox' : receipt.state }}</strong>
+          @if (receipt.recordedAtUtc) { · {{ receipt.recordedAtUtc | date:'medium' }} }
+        </p>
+        @if (staff && receipt.state === 'Unpaid' && value.status !== 'Rejected') {
+          <form (ngSubmit)="cash()"><fieldset [disabled]="busy()">
+            <label class="check"><input type="checkbox" name="cash" [(ngModel)]="cashConfirmed"> Confirm you received {{ value.total }} EGP in cash</label>
+            <button class="button" [disabled]="!cashConfirmed">Record cash</button>
+          </fieldset></form>
+        }
+      }
+    </article>
+    @if (staff && next; as status) {
+      <div class="panel">
+        <h2>Fulfillment</h2>
+        <button class="button" (click)="change(status)" [disabled]="busy()">Mark {{ status }}</button>
+        @if (canReject) {
+          <form (ngSubmit)="change('Rejected')"><fieldset [disabled]="busy()">
+            <label>Rejection reason <input name="reason" [(ngModel)]="reason" maxlength="240" required></label>
+            <button class="button secondary" [disabled]="!reason.trim()">Reject order</button>
+          </fieldset></form>
+        }
+      </div>
+    }
+    @if (privateLink(); as link) {
+      <div class="panel">
+        <h2>Private tracking link</h2>
+        <label>Keep this link to check your order later <input readonly [value]="link"></label>
+        <button class="button secondary" (click)="copy()">Copy link</button>
+      </div>
+    }
+  } @else if (busy()) { <p role="status">Loading order…</p> }
+</section>

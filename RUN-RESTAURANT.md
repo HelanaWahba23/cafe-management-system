@@ -29,6 +29,8 @@ The setup script refuses to overwrite existing local settings or an existing dat
 ## Run the web app
 
 ```powershell
+npm --prefix CafeManagement.Web ci
+npm --prefix CafeManagement.Web run build
 dotnet run --project CafeManagement.Api --launch-profile https
 ```
 

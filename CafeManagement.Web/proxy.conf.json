@@ -1,0 +1,4 @@
+{
+  "/api/**": { "target": "https://localhost:7128" },
+  "/images/**": { "target": "https://localhost:7128" }
+}
